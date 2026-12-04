@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>HOT STAR</title>
+<style>
+:root{--gold:#e8bd55;--bg:#090909;--panel:#17130a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#33250b,var(--bg) 55%);color:#fff8e8;font-family:Arial,system-ui,sans-serif}
+header{text-align:center;padding:25px 12px 18px;border-bottom:1px solid #70551f}
+.logo{font-size:38px;font-weight:900;font-style:italic;letter-spacing:2px;color:#ffe49a;text-shadow:0 0 18px #d69c2b66}
+.tag{font-size:11px;letter-spacing:3px;color:#c9b98f;margin-top:5px}
+main{max-width:700px;margin:auto;padding:15px;display:grid;gap:14px}
+.card{background:linear-gradient(145deg,#1b170d,#100f0c);border:1px solid #70551f;border-radius:18px;padding:16px}
+h2{font-size:19px;color:#ffe49a;margin:0 0 13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#090909;border:1px solid #4b3a18;border-radius:13px;padding:12px 4px;text-align:center}
+.stat b{display:block;color:#ffe49a;font-size:21px}.stat span{font-size:11px;color:#c9b98f}
+label{font-size:13px;color:#c9b98f}
+input,select{width:100%;padding:12px;margin:7px 0 11px;border-radius:10px;border:1px solid #70551f;background:#090909;color:white;font-size:16px}
+button{border:0;border-radius:11px;padding:12px 15px;font-size:15px;font-weight:bold;background:linear-gradient(135deg,#f5d477,#b77d1d);color:#201605}
+button.secondary{background:#282216;color:#ffe49a;border:1px solid #70551f}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:12px;line-height:1.5;color:#c9b98f}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.tile{min-height:82px;font-size:30px;background:#090909;border:1px solid #70551f;color:#ffe49a;border-radius:13px}
+#message{min-height:24px;text-align:center;color:#ffe49a;font-weight:bold}
+footer{text-align:center;color:#92866e;font-size:11px;padding:8px 12px 25px}
+</style>
+</head>
+<body>
+<header><div class="logo">HOT STAR</div><div class="tag">FREE ARCADE • GOLD EDITION</div></header>
+<main>
+<section class="card">
+<h2>My Profile</h2>
+<div class="stats">
+<div class="stat"><b id="points">0</b><span>My Points</span></div>
+<div class="stat"><b id="plays">0</b><span>Games Played</span></div>
+<div class="stat"><b>Local</b><span>Account Status</span></div>
+</div>
+<p><label for="nickname">Display name</label><input id="nickname" maxlength="24" placeholder="Choose a nickname"></p>
+<div class="actions"><button id="saveName">Save Name</button><button class="secondary" id="reset">Reset Device Data</button></div>
+<p class="note">Demo profile and points are saved on this device only. This page does not process deposits, withdrawals or cash prizes.</p>
+</section>
+<section class="card">
+<h2>Star Match</h2>
+<p class="note">Tap two tiles to find matching symbols. Each matching pair earns 10 free points.</p>
+<div class="grid" id="board"></div>
+<div class="actions"><button id="newGame">New Game</button><button class="secondary" id="hint">Hint</button></div>
+<div id="message" aria-live="polite">Find all 6 matching pairs!</div>
+</section>
+<section class="card">
+<h2>Settings</h2>
+<label for="theme">Background theme</label>
+<select id="theme">
+<option value="blackgold">Black &amp; Gold</option><option value="purple">Purple</option><option value="blue">Midnight Blue</option><option value="red">Ruby Red</option>
+</select>
+<label for="backgroundImage">Choose background image (this device only)</label>
+<input id="backgroundImage" type="file" accept="image/*">
+<button class="secondary" id="clearImage">Clear Background Image</button>
+</section>
+<section class="card">
+<h2>Admin &amp; Online Features</h2>
+<p class="note">This is a front-end demo. Secure admin login, shared user accounts, real online-user counts and global rankings require a protected server and database. Do not put admin passwords or secret keys in this public HTML file.</p>
+</section>
+</main>
+<footer>HOT STAR • Free-to-play arcade • Points have no cash value</footer>
+<script>
+const $=id=>document.getElementById(id);
+let points=Number(localStorage.getItem('hotstar_points')||0);
+let plays=Number(localStorage.getItem('hotstar_plays')||0);
+function stats(){ $('points').textContent=points; $('plays').textContent=plays; localStorage.setItem('hotstar_points',points); localStorage.setItem('hotstar_plays',plays); }
+$('nickname').value=localStorage.getItem('hotstar_name')||'';
+$('saveName').onclick=()=>{localStorage.setItem('hotstar_name',$('nickname').value.trim().slice(0,24));$('message').textContent='Name saved on this device.'};
+$('reset').onclick=()=>{if(confirm('Clear this device demo data?')){['hotstar_points','hotstar_plays','hotstar_name','hotstar_theme','hotstar_bg'].forEach(k=>localStorage.removeItem(k));location.reload()}};
+const themes={blackgold:['#090909','#33250b'],purple:['#10091b','#302044'],blue:['#07111e','#17334d'],red:['#170808','#3a1717']};
+function applyTheme(name){let t=themes[name]||themes.blackgold;document.body.style.background=`radial-gradient(circle at top,${t[1]},${t[0]} 55%)`;localStorage.setItem('hotstar_theme',name);$('theme').value=name}
+applyTheme(localStorage.getItem('hotstar_theme')||'blackgold');
+$('theme').onchange=e=>{localStorage.removeItem('hotstar_bg');applyTheme(e.target.value)};
+$('backgroundImage').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024){alert('Please choose an image under 2 MB.');return}const r=new FileReader();r.onload=()=>{document.body.style.background=`linear-gradient(#0009,#0009),url("${r.result}") center/cover fixed`;localStorage.setItem('hotstar_bg',r.result)};r.readAsDataURL(f)};
+if(localStorage.getItem('hotstar_bg'))document.body.style.background=`linear-gradient(#0009,#0009),url("${localStorage.getItem('hotstar_bg')}") center/cover fixed`;
+$('clearImage').onclick=()=>{localStorage.removeItem('hotstar_bg');applyTheme(localStorage.getItem('hotstar_theme')||'blackgold')};
+const symbols=['⭐','⭐','💎','💎','🌙','🌙','🔥','🔥','🍀','🍀','🌟','🌟'];
+let first=null,locked=false,matches=0,deck=[];
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){deck=shuffle([...symbols]);first=null;locked=false;matches=0;$('message').textContent='Find all 6 matching pairs!';$('board').innerHTML='';deck.forEach((symbol,i)=>{const b=document.createElement('button');b.className='tile';b.textContent='?';b.dataset.symbol=symbol;b.onclick=()=>flip(b);$('board').appendChild(b)})}
+function flip(b){if(locked||b.disabled||b===first)return;b.textContent=b.dataset.symbol;b.disabled=true;if(!first){first=b;return}if(first.dataset.symbol===b.dataset.symbol){matches++;points+=10;stats();first=null;if(matches===6){plays++;stats();$('message').textContent='You won! +60 free points!'}}else{locked=true;const old=first;setTimeout(()=>{old.textContent='?';b.textContent='?';old.disabled=false;b.disabled=false;first=null;locked=false},650)}}
+$('newGame').onclick=start;
+$('hint').onclick=()=>{const b=[...document.querySelectorAll('.tile')].find(x=>!x.disabled);if(b){b.textContent=b.dataset.symbol;$('message').textContent='Hint shown briefly.';setTimeout(()=>{if(!b.disabled)b.textContent='?'},700)}};
+stats();start();
+</script>
+</body>
+</html>
